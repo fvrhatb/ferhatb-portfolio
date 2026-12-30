@@ -1,11 +1,12 @@
 // İçerik deposu.
-// - Appwrite bilgileri .env'de varsa: her bölüm (profile, about, education...) Appwrite'ta ayrı bir satır olarak tutulur.
-// - Yoksa: data/content.json dosyası kullanılır (yerelde Appwrite'sız çalışmak için).
-// Her iki durumda da son başarılı veri data/content.json'a yazılır; Appwrite geçici olarak erişilemezse site bu kopyayla açılır.
+// - MySQL bilgileri .env'de varsa: her bölüm (profile, about, education...) "content" tablosunda ayrı bir satır olarak tutulur.
+// - Yoksa: data/content.json dosyası kullanılır (yerelde veritabanısız çalışmak için).
+// Her iki durumda da son başarılı veri data/content.json'a yazılır; MySQL geçici olarak erişilemezse site bu kopyayla açılır.
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const config = require("./env");
+const db = require("./db");
 const defaults = require("./defaults.json");
 const portfolioProject = require("./portfolio-project");
 
@@ -13,55 +14,19 @@ const SECTIONS = Object.keys(defaults);
 const SNAPSHOT = path.join(__dirname, "..", "data", "content.json");
 const CACHE_TTL_MS = 60 * 1000;
 
-const aw = config.appwrite;
-const useAppwrite = Boolean(aw.endpoint && aw.projectId && aw.apiKey);
+const useDb = db.enabled;
 
 let cache = null;
 let cacheAt = 0;
 let lastError = null;
 
-// ---- Appwrite REST yardımcıları (SDK yerine fetch: sürüm uyumsuzluğu derdi yok) ----
-async function appwrite(method, route, body) {
-  const res = await fetch(`${aw.endpoint}${route}`, {
-    method,
-    headers: {
-      "Content-Type": "application/json",
-      "X-Appwrite-Project": aw.projectId,
-      "X-Appwrite-Key": aw.apiKey
-    },
-    body: body ? JSON.stringify(body) : undefined
-  });
-  const text = await res.text();
-  const data = text ? JSON.parse(text) : {};
-  if (!res.ok) {
-    const err = new Error(data.message || `Appwrite ${res.status}`);
-    err.status = res.status;
-    err.type = data.type;
-    throw err;
-  }
-  return data;
-}
-
-// Appwrite TablesDB API (yeni sürüm): veritabanı > tablo > satır
-const docsRoute = () => `/tablesdb/${aw.databaseId}/tables/${aw.collectionId}/rows`;
-
-async function loadFromAppwrite() {
-  const list = await appwrite("GET", docsRoute());
+async function loadFromDb() {
   const out = {};
-  for (const doc of list.rows || []) {
-    try { out[doc.$id] = JSON.parse(doc.data); } catch { /* bozuk belge: varsayılan kullanılır */ }
+  for (const [id, text] of Object.entries(await db.getAllText())) {
+    if (!SECTIONS.includes(id)) continue;
+    try { out[id] = JSON.parse(text); } catch { /* bozuk kayıt: varsayılan kullanılır */ }
   }
   return out;
-}
-
-async function saveToAppwrite(section, value) {
-  const data = { data: JSON.stringify(value) };
-  try {
-    await appwrite("PATCH", `${docsRoute()}/${section}`, { data });
-  } catch (err) {
-    if (err.status !== 404) throw err;
-    await appwrite("POST", docsRoute(), { rowId: section, data, permissions: [] });
-  }
 }
 
 // ---- Dosya yedeği ----
@@ -77,7 +42,7 @@ function writeSnapshot(content) {
 const STAMPED = ["cv", "education", "experience", "certificates", "projects", "settings", "profile", "about"];
 const ID_SECTIONS = { education: "school", experience: "company", certificates: "title", projects: "title" };
 
-// Eski Appwrite kayitlari veya yedekler geri yuklense bile tek kalici domaini koru.
+// Eski kayitlar veya yedekler geri yuklense bile tek kalici domaini koru.
 function canonicalizeDomains(value) {
   if (typeof value === "string") return value.replace(/ferhatb\.(?:me|com\.tr)/gi, "ferhatb.com");
   if (Array.isArray(value)) return value.map(canonicalizeDomains);
@@ -149,13 +114,13 @@ function withDefaults(stored) {
 async function getAll({ fresh = false } = {}) {
   if (cache && !fresh && Date.now() - cacheAt < CACHE_TTL_MS) return cache;
   let stored;
-  if (useAppwrite) {
+  if (useDb) {
     try {
-      stored = await loadFromAppwrite();
+      stored = await loadFromDb();
       lastError = null;
     } catch (err) {
       lastError = err.message;
-      console.error("[store] Appwrite okunamadı, yerel kopya kullanılıyor:", err.message);
+      console.error("[store] MySQL okunamadı, yerel kopya kullanılıyor:", err.message);
       if (cache) return cache;
       stored = readSnapshot();
     }
@@ -164,7 +129,7 @@ async function getAll({ fresh = false } = {}) {
   }
   cache = withDefaults(stored);
   cacheAt = Date.now();
-  if (useAppwrite && !lastError) writeSnapshot(cache);
+  if (useDb && !lastError) writeSnapshot(cache);
   return cache;
 }
 
@@ -175,7 +140,7 @@ async function setSection(section, value) {
   ensureIds(section, value);
   if (STAMPED.includes(section)) value._updatedAt = new Date().toISOString(); // CV doğrulama sayfası "güncel mi" kontrolü için
   const current = await getAll();
-  if (useAppwrite) await saveToAppwrite(section, value);
+  if (useDb) await db.putJson(section, value);
   cache = { ...current, [section]: value };
   cacheAt = Date.now();
   writeSnapshot(cache);
@@ -188,13 +153,10 @@ async function resetSection(section) {
 
 function status() {
   return {
-    mode: useAppwrite ? "appwrite" : "file",
-    endpoint: useAppwrite ? aw.endpoint : null,
-    projectId: useAppwrite ? aw.projectId : null,
-    databaseId: aw.databaseId,
-    collectionId: aw.collectionId,
+    mode: useDb ? "mysql" : "file",
+    database: useDb ? config.db.name : null,
     lastError
   };
 }
 
-module.exports = { SECTIONS, getAll, setSection, resetSection, status, appwrite, defaults };
+module.exports = { SECTIONS, getAll, setSection, resetSection, status, defaults };

@@ -638,8 +638,8 @@
     const tiles = PAGES.filter((p) => p.slug && (!p.founderOnly || currentUser?.role === "founder" || currentUser?.role === "demo")).map((p) => h("a", { class: "tile", href: `/admin/${p.slug}` },
       h("span", { class: "tile-icon", html: icon(p.icon) }), h("div", {}, h("strong", {}, p.title), h("small", {}, p.desc || ""))));
     const s = status;
-    const store = s.mode === "appwrite"
-      ? h("span", { class: `badge ${s.lastError ? "amber" : "green"}` }, s.lastError ? "Appwrite (bağlantı sorunu)" : "Appwrite bağlı")
+    const store = s.mode === "mysql"
+      ? h("span", { class: `badge ${s.lastError ? "amber" : "green"}` }, s.lastError ? "MySQL (bağlantı sorunu)" : "MySQL bağlı")
       : h("span", { class: "badge amber" }, "Yerel dosya");
 
     $("#page").replaceChildren(
@@ -659,12 +659,12 @@
         h("div", { class: "card-body" },
           h("dl", { class: "kv" },
             h("dt", {}, "Veri deposu"), h("dd", {}, store),
-            s.mode === "appwrite" ? [h("dt", {}, "Appwrite projesi"), h("dd", {}, s.projectId)] : null,
+            s.mode === "mysql" ? [h("dt", {}, "Veritabanı"), h("dd", {}, s.database)] : null,
             h("dt", {}, "Varsayılan tema"), h("dd", {}, c.settings.defaultTheme === "dark" ? "🌙 Koyu" : "☀️ Açık"),
             h("dt", {}, "Discord ID"), h("dd", {}, c.settings.discordId || "—"),
             h("dt", {}, "CV düğmesi"), h("dd", {}, c.cv.mode === "file" ? "Hazır PDF açılıyor" : `Otomatik A4 CV — ${((c.cv.versions || []).find((v) => v.id === c.cv.activeVersion) || {}).name || "Genel CV"}`)),
-          s.mode !== "appwrite" ? h("p", { class: "note", style: "margin-top:18px" }, "Appwrite henüz bağlı değil; veriler sunucudaki data/content.json dosyasında tutuluyor. .env içine APPWRITE_PROJECT_ID girip “npm run setup:appwrite” çalıştırınca Appwrite'a geçer.") : null,
-          s.lastError ? h("p", { class: "note", style: "margin-top:18px" }, `Appwrite hatası: ${s.lastError}`) : null)),
+          s.mode !== "mysql" ? h("p", { class: "note", style: "margin-top:18px" }, "MySQL henüz bağlı değil; veriler sunucudaki data/content.json dosyasında tutuluyor. .env içindeki DB_* alanlarını doldurup uygulamayı yeniden başlatınca MySQL'e geçer.") : null,
+          s.lastError ? h("p", { class: "note", style: "margin-top:18px" }, `MySQL hatası: ${s.lastError}`) : null)),
       h("div", { class: "tiles" }, tiles));
   }
 

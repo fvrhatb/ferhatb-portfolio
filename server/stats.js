@@ -5,20 +5,19 @@
 //  - IP adresleri saklanmaz; yalnızca günlük değişen tuzla alınmış özeti, 30 dakika boyunca bellekte tutulur.
 //  - Botlar, link önizleyicileri (Discord, WhatsApp...) ve başka sitelerden gelen istekler sayılmaz.
 //  - Panele giriş yapmış yönetici, ayara göre sayılmaz.
-// Sayılar Appwrite'ta "stats" satırında (Appwrite yoksa data/stats.json'da) tutulur; her ziyarette değil, toplu olarak yazılır.
+// Sayılar MySQL'de "stats" satırında (MySQL yoksa data/stats.json'da) tutulur ve her ziyarette hemen yazılır:
+// hosting boşta kalan uygulamayı saniyeler içinde kapatabildiği için bekletilen sayılar kaybolur.
 const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const config = require("./env");
-const store = require("./store");
+const db = require("./db");
 const { clientIp } = require("./ip");
 
 const WINDOW_MS = 30 * 60 * 1000;
-const FLUSH_MS = 10 * 1000;
+const RETRY_MS = 10 * 1000; // yazılamayan sayılar için yeniden deneme aralığı
 const KEEP_DAYS = 120;
 const FILE = path.join(__dirname, "..", "data", "stats.json");
-const ROW = `/tablesdb/${config.appwrite.databaseId}/tables/${config.appwrite.collectionId}/rows/stats`;
-const useAppwrite = store.status().mode === "appwrite";
 
 const BOT_RE = /bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|discord|embedly|skype|slack|vkshare|curl|wget|python|java\/|go-http|axios|node-fetch|headless|lighthouse|pagespeed|monitor|uptime|scan/i;
 
@@ -46,26 +45,13 @@ function trimDays(days) {
 }
 
 async function readStored() {
-  if (useAppwrite) {
-    try {
-      const row = await store.appwrite("GET", ROW);
-      return { ...empty(), ...JSON.parse(row.data) };
-    } catch (err) {
-      if (err.status === 404) return empty();
-      throw err;
-    }
-  }
+  if (db.enabled) return { ...empty(), ...(await db.getJson("stats")) };
   try { return { ...empty(), ...JSON.parse(fs.readFileSync(FILE, "utf8")) }; } catch { return empty(); }
 }
 
 async function writeStored(value) {
-  if (useAppwrite) {
-    const data = { data: JSON.stringify(value) };
-    try { await store.appwrite("PATCH", ROW, { data }); }
-    catch (err) {
-      if (err.status !== 404) throw err;
-      await store.appwrite("POST", ROW.replace(/\/stats$/, ""), { rowId: "stats", data, permissions: [] });
-    }
+  if (db.enabled) {
+    await db.putJson("stats", value);
   } else {
     fs.mkdirSync(path.dirname(FILE), { recursive: true });
     fs.writeFileSync(FILE, JSON.stringify(value));
@@ -105,8 +91,15 @@ async function flush() {
   }
 }
 
+// Yazmalar sırayla yapılır; aynı anda gelen ziyaretler birbirinin sayısını ezmez.
+let saving = Promise.resolve();
+function save() {
+  saving = saving.then(flush);
+  return saving;
+}
+
 function scheduleFlush() {
-  if (!flushTimer) flushTimer = setTimeout(flush, FLUSH_MS);
+  if (!flushTimer) flushTimer = setTimeout(save, RETRY_MS);
 }
 
 function snapshot() {
@@ -162,7 +155,7 @@ async function record(req, { visitorId, isNewVisitor, isAdmin, cfg }) {
     if (isNewVisitor) pending.unique += 1;
     const d = today();
     pending.days[d] = (pending.days[d] || 0) + 1;
-    scheduleFlush();
+    await save();
   }
   return { counted, value: displayValue(cfg) };
 }
@@ -190,7 +183,7 @@ async function reset() {
 
 // Sunucu kapanırken bekleyen sayıları yaz
 for (const sig of ["SIGTERM", "SIGINT"]) {
-  process.once(sig, () => { flush().finally(() => process.exit(0)); setTimeout(() => process.exit(0), 3000).unref(); });
+  process.once(sig, () => { save().finally(() => process.exit(0)); setTimeout(() => process.exit(0), 3000).unref(); });
 }
 
 module.exports = { load, record, displayValue, adminView, reset };

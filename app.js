@@ -81,7 +81,7 @@ app.get("/js/data.js", asyncRoute(async (req, res) => {
   res.set("Cache-Control", "no-cache").type("application/javascript").send(dataJs(content, { snakeRecord }));
 }));
 
-// --- Yüklenen görseller / PDF'ler (Appwrite Storage'dan, yerel önbellekle) ---
+// --- Yüklenen görseller / PDF'ler (MySQL'den, yerel önbellekle) ---
 app.get("/media/:id", asyncRoute(async (req, res) => {
   const found = await media.resolve(req.params.id);
   if (!found) return res.status(404).sendFile(path.join(PUBLIC, "errors", "404.html"));
@@ -247,7 +247,7 @@ admin.use((req, res, next) => {
     for (const version of content.cv.versions || []) { version.references = []; version.showPersonal = false; }
     content.settings.consoleEffects = [];
     content.settings.adminDemoEnabled = true;
-    return res.json({ content, defaults: structuredClone(content), status: { mode: "demo", projectId: null, lastError: null }, email: "Demo ziyaretçi", user: req.admin });
+    return res.json({ content, defaults: structuredClone(content), status: { mode: "demo", database: null, lastError: null }, email: "Demo ziyaretçi", user: req.admin });
   }
   if (req.path === "/stats") return res.json({ total: 1240, unique: 820, today: 18, last7: 126, days: Array.from({ length: 14 }, (_, i) => ({ date: new Date(Date.now() - (13 - i) * 86400000).toISOString().slice(0, 10), count: 5 + (i * 7) % 18 })), lastError: null });
   if (req.path === "/presence") return res.json({ online: 3, waves: 8 });
@@ -382,5 +382,5 @@ app.listen(config.port, () => {
   const s = store.status();
   console.log(`\n  ferhatb.com çalışıyor → http://localhost:${config.port}`);
   console.log(`  Yönetim paneli       → http://localhost:${config.port}/admin`);
-  console.log(`  Veri deposu          → ${s.mode === "appwrite" ? `Appwrite (${s.projectId})` : "yerel dosya (data/content.json)"}\n`);
+  console.log(`  Veri deposu          → ${s.mode === "mysql" ? `MySQL (${s.database})` : "yerel dosya (data/content.json)"}\n`);
 });

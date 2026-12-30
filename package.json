@@ -2,18 +2,20 @@
   "name": "ferhatb-com",
   "version": "1.0.0",
   "private": true,
-  "description": "ferhatb.com kişisel site + yönetim paneli (Node.js / Express / Appwrite)",
+  "description": "ferhatb.com kişisel site + yönetim paneli (Node.js / Express / MySQL)",
   "main": "app.js",
   "scripts": {
     "start": "node app.js",
     "dev": "node --watch app.js",
-    "setup:appwrite": "node scripts/setup-appwrite.js",
+    "setup:mysql": "node scripts/setup-mysql.js",
+    "import:backup": "node scripts/import-backup.js",
     "migrate:media": "node scripts/migrate-media.js"
   },
   "engines": {
     "node": ">=18.17"
   },
   "dependencies": {
-    "express": "4.21.2"
+    "express": "4.21.2",
+    "mysql2": "3.27.0"
   }
 }

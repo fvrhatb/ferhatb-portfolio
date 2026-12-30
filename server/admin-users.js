@@ -1,20 +1,17 @@
 const fs = require("fs");
 const path = require("path");
 const config = require("./env");
-const store = require("./store");
+const db = require("./db");
 
 const ROW_ID = "admin_users";
 const LOCAL_FILE = path.join(__dirname, "..", "data", "admin-users.json");
 const CACHE_MS = 30 * 1000;
 const founderEmail = config.google.founderEmail;
-const aw = config.appwrite;
-const useAppwrite = Boolean(aw.endpoint && aw.projectId && aw.apiKey);
 
 let cache = null;
 let cacheAt = 0;
 let lastError = null;
 
-const rowsRoute = () => `/tablesdb/${aw.databaseId}/tables/${aw.collectionId}/rows`;
 const normalizeEmail = (value) => String(value || "").trim().toLowerCase();
 
 function validEmail(email) {
@@ -51,33 +48,18 @@ function writeLocal(value) {
 }
 
 async function loadRemote() {
-  try {
-    const row = await store.appwrite("GET", `${rowsRoute()}/${ROW_ID}`);
-    return normalize(JSON.parse(row.data || "{}"));
-  } catch (error) {
-    if (error.status === 404) return readLocal();
-    throw error;
-  }
-}
-
-async function saveRemote(value) {
-  const body = { data: JSON.stringify(value) };
-  try {
-    await store.appwrite("PATCH", `${rowsRoute()}/${ROW_ID}`, body);
-  } catch (error) {
-    if (error.status !== 404) throw error;
-    await store.appwrite("POST", rowsRoute(), { rowId: ROW_ID, ...body, permissions: [] });
-  }
+  const stored = await db.getJson(ROW_ID);
+  return stored ? normalize(stored) : readLocal();
 }
 
 async function get({ fresh = false } = {}) {
   if (cache && !fresh && Date.now() - cacheAt < CACHE_MS) return cache;
   try {
-    cache = useAppwrite ? await loadRemote() : readLocal();
+    cache = db.enabled ? await loadRemote() : readLocal();
     lastError = null;
   } catch (error) {
     lastError = error.message;
-    console.error("[admin-users] Appwrite okunamadi, yerel liste kullaniliyor:", error.message);
+    console.error("[admin-users] MySQL okunamadi, yerel liste kullaniliyor:", error.message);
     cache = readLocal();
   }
   cacheAt = Date.now();
@@ -86,7 +68,7 @@ async function get({ fresh = false } = {}) {
 
 async function save(value) {
   const normalized = normalize(value);
-  if (useAppwrite) await saveRemote(normalized);
+  if (db.enabled) await db.putJson(ROW_ID, normalized);
   writeLocal(normalized);
   cache = normalized;
   cacheAt = Date.now();
@@ -106,7 +88,7 @@ async function list() {
   return {
     founder: { email: founderEmail, role: "founder", locked: true },
     admins: value.items.map((item) => ({ ...item, role: "admin", locked: false })),
-    storage: useAppwrite ? "appwrite" : "file",
+    storage: db.enabled ? "mysql" : "file",
     lastError
   };
 }

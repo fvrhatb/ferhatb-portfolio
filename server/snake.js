@@ -6,7 +6,7 @@ const fs = require("fs");
 const path = require("path");
 const crypto = require("crypto");
 const config = require("./env");
-const store = require("./store");
+const db = require("./db");
 const { clientIp } = require("./ip");
 
 const STEP_MS = 135;            // oyundaki yılanın adım süresi (main.js ile aynı)
@@ -15,8 +15,7 @@ const MAX_GAME_MS = 2 * 60 * 60 * 1000;
 const MAX_SCORE = 200;          // oyun alanı ~23x8 kare
 const MAX_PLAYERS = 500;
 const FILE = path.join(__dirname, "..", "data", "snake.json");
-const ROW = `/tablesdb/${config.appwrite.databaseId}/tables/${config.appwrite.collectionId}/rows/snake`;
-const useAppwrite = store.status().mode === "appwrite";
+const ROW = "snake_scores";     // "snake" satırı panel ayarlarına aittir; skorlar ayrı tutulur ki birbirini ezmesin
 
 let data = null;               // { players: { key: { name, best, games, last } } }
 let loadedAt = 0;
@@ -41,21 +40,13 @@ function cleanName(raw) {
 
 // ---- Depolama ----
 async function readStored() {
-  if (useAppwrite) {
-    try { return JSON.parse((await store.appwrite("GET", ROW)).data); }
-    catch (err) { if (err.status === 404) return { players: {} }; throw err; }
-  }
+  if (db.enabled) return (await db.getJson(ROW)) || { players: {} };
   try { return JSON.parse(fs.readFileSync(FILE, "utf8")); } catch { return { players: {} }; }
 }
 
 async function writeStored(value) {
-  if (useAppwrite) {
-    const body = { data: JSON.stringify(value) };
-    try { await store.appwrite("PATCH", ROW, { data: body }); }
-    catch (err) {
-      if (err.status !== 404) throw err;
-      await store.appwrite("POST", ROW.replace(/\/snake$/, ""), { rowId: "snake", data: body, permissions: [] });
-    }
+  if (db.enabled) {
+    await db.putJson(ROW, value);
   } else {
     fs.mkdirSync(path.dirname(FILE), { recursive: true });
     fs.writeFileSync(FILE, JSON.stringify(value));

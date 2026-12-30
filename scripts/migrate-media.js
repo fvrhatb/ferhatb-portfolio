@@ -1,5 +1,5 @@
 // Sitedeki sabit dosya görsellerini (assets/images/*, /ferhatbayram.png, favicon, og-image...) ve dışarıdan bağlı görselleri
-// Appwrite Storage'a taşır; içerikteki yolları /media/<kimlik> ile değiştirir. Birden çok kez çalıştırmak güvenlidir.
+// MySQL'e taşır; içerikteki yolları /media/<kimlik> ile değiştirir. Birden çok kez çalıştırmak güvenlidir.
 // Kullanım: npm run migrate:media            (önce ne yapacağını gösterir, "--yes" ile uygular)
 const fs = require("fs");
 const path = require("path");
@@ -62,8 +62,8 @@ async function walkValue(v, changed, key) {
 }
 
 (async () => {
-  if (store.status().mode !== "appwrite") { console.error("\n[!] Appwrite bağlı değil (.env). Önce APPWRITE_* ayarlarını gir.\n"); process.exit(1); }
-  console.log(`\nGörseller Appwrite Storage'a taşınıyor ${APPLY ? "" : "(ÖNİZLEME — uygulamak için: npm run migrate:media -- --yes)"}\n`);
+  if (store.status().mode !== "mysql") { console.error("\n[!] MySQL bağlı değil (.env). Önce DB_* ayarlarını gir.\n"); process.exit(1); }
+  console.log(`\nGörseller MySQL'e taşınıyor ${APPLY ? "" : "(ÖNİZLEME — uygulamak için: npm run migrate:media -- --yes)"}\n`);
   const content = await store.getAll({ fresh: true });
 
   if (APPLY) {
@@ -91,4 +91,5 @@ async function walkValue(v, changed, key) {
     }
   }
   console.log(total ? `Toplam ${total} yol ${APPLY ? "güncellendi" : "güncellenecek"}.\n` : "Taşınacak bir şey kalmadı: her şey zaten veritabanında.\n");
+  await require("../server/db").close();
 })().catch((err) => { console.error("\n[!]", err.message); process.exit(1); });

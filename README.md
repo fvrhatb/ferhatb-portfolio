@@ -12,7 +12,7 @@ Projeleri keşfetmekten başvuruya özel bir CV hazırlamaya, içerikleri yönet
 
 ![Node.js](https://img.shields.io/badge/Node.js-18.17%2B-339933?logo=node.js&logoColor=white)
 ![Express](https://img.shields.io/badge/Express-4.21-111827?logo=express&logoColor=white)
-![Appwrite](https://img.shields.io/badge/Appwrite-Backend-F02E65?logo=appwrite&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-MariaDB-4479A1?logo=mysql&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-Vanilla-F7DF1E?logo=javascript&logoColor=black)
 
 <img src="public/assets/images/ferhatb-portfolio.png" alt="ferhatb.com portföy ana sayfası" width="900">
@@ -65,7 +65,7 @@ Canlı ziyaretçi imleçleri, `W` ile selamlaşma, F4 komut menüsü, panelden a
 | --- | --- |
 | **Node.js + Express** | Sunucu, API'ler, sunucu tarafında sayfa üretimi ve oturumlar |
 | **HTML, CSS, JavaScript** | Portföy, CV ekranı ve yönetim paneli; ön yüz framework'ü yok |
-| **Appwrite** | İçerik ve medya depolama; yapılandırılmadığında yerel dosya kullanımı |
+| **MySQL / MariaDB** | İçerik ve medya depolama; yapılandırılmadığında yerel dosya kullanımı |
 | **Google OAuth 2.0** | Yetkili yöneticilerin Google hesabıyla girişi |
 | **Lanyard + Spotify Web API** | Discord etkinliği ve Spotify fallback akışı |
 
@@ -82,7 +82,7 @@ Yönetici → Google OAuth → /admin → /api/admin/*
                                       │
                             Express / server/store.js
                                       │
-                         Appwrite veya data/content.json
+                         MySQL veya data/content.json
 
 Canlı durum → Lanyard öncelikli → gerektiğinde /api/spotify/now-playing
                                   └── Spotify token ve cache: yalnızca sunucuda
@@ -96,7 +96,7 @@ Canlı durum → Lanyard öncelikli → gerektiğinde /api/spotify/now-playing
 
 - **Node.js 18.17 veya üzeri** ve npm
 - Yönetici girişi için bir **Google OAuth Web application** istemcisi
-- İsteğe bağlı olarak Appwrite projesi ve Spotify Developer uygulaması
+- İsteğe bağlı olarak MySQL veritabanı ve Spotify Developer uygulaması
 
 ### 1. Depoyu al ve bağımlılıkları kur
 
@@ -135,13 +135,13 @@ Google uygulaması test modundaysa, giriş yapacak hesapların OAuth test kullan
 
 ### 3. Veri deposunu seç
 
-**Appwrite kullanacaksan** `.env` içindeki `APPWRITE_ENDPOINT`, `APPWRITE_PROJECT_ID`, `APPWRITE_API_KEY`, `APPWRITE_DATABASE_ID` ve `APPWRITE_COLLECTION_ID` değerlerini yapılandır. Storage için `APPWRITE_BUCKET_ID` kullanılır. İlk kurulum yardımcısı:
+**MySQL kullanacaksan** `.env` içindeki `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` ve `DB_PASSWORD` değerlerini doldur. İçerik ve medya aynı veritabanında tutulur. İlk kurulum yardımcısı:
 
 ```bash
-npm run setup:appwrite
+npm run setup:mysql
 ```
 
-**Yerel dosyayla çalışacaksan** `APPWRITE_PROJECT_ID` ve `APPWRITE_API_KEY` alanlarını boş bırak. Uygulama `data/content.json` dosyasını kullanır; dosya yoksa varsayılan içerikle başlar. Appwrite erişilemezse son yerel içerik kopyası kullanılabilir. Bu, tüm yazma işlemlerinin çevrimdışı çalışacağı anlamına gelmez.
+**Yerel dosyayla çalışacaksan** `DB_*` alanlarını boş bırak. Uygulama `data/content.json` dosyasını kullanır; dosya yoksa varsayılan içerikle başlar. MySQL erişilemezse son yerel içerik kopyası kullanılabilir. Bu, tüm yazma işlemlerinin çevrimdışı çalışacağı anlamına gelmez.
 
 ### 4. Başlat
 
@@ -177,7 +177,8 @@ adresini aç. Sunucu, refresh token'ı varsayılan olarak `data/spotify-tokens.j
 │   ├── auth.js               # Yönetici/demo oturum kontrolü
 │   ├── google-auth.js        # Google OAuth akışı
 │   ├── admin-users.js        # Yetkili yönetici listesi
-│   ├── store.js              # Appwrite / yerel içerik katmanı
+│   ├── db.js                 # MySQL bağlantısı, tablolar ve medya
+│   ├── store.js              # MySQL / yerel içerik katmanı
 │   ├── render.js             # Ana sayfa ve istemci verisi
 │   ├── project-page.js       # Proje detay sayfaları
 │   ├── verify.js             # CV kodu ve güncellik kontrolü
@@ -189,7 +190,7 @@ adresini aç. Sunucu, refresh token'ı varsayılan olarak `data/spotify-tokens.j
 │   ├── js/                   # Portföy, CV ve canlı durum istemcisi
 │   ├── css/                  # Site, CV ve proje detay stilleri
 │   └── assets/               # Görseller ve imleçler
-├── scripts/                  # Appwrite ve medya yardımcıları
+├── scripts/                  # MySQL ve medya yardımcıları
 ├── test/                     # Node'un yerleşik testleri
 └── .env.example              # Gizli değer içermeyen yapılandırma örneği
 ```
@@ -199,7 +200,8 @@ adresini aç. Sunucu, refresh token'ı varsayılan olarak `data/spotify-tokens.j
 ```bash
 npm run dev              # Dosya değişikliklerini izleyerek geliştir
 npm start                # Sunucuyu başlat
-npm run setup:appwrite   # Appwrite kurulum yardımcısı
+npm run setup:mysql      # MySQL tablolarını kurar, eksik içeriği yükler
+npm run import:backup    # Appwrite yedeğini MySQL'e aktarır
 npm run migrate:media    # Medya taşıma yardımcısı
 node --test test/*.test.js
 ```

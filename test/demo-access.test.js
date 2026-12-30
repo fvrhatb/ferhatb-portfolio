@@ -2,9 +2,7 @@ const { test } = require("node:test");
 const assert = require("node:assert/strict");
 
 test("demo session is read-only and disabled demo loses access", async () => {
-  process.env.APPWRITE_ENDPOINT = "";
-  process.env.APPWRITE_PROJECT_ID = "";
-  process.env.APPWRITE_API_KEY = "";
+  process.env.DB_HOST = "";
   const store = require("../server/store");
   const auth = require("../server/auth");
   let enabled = true;

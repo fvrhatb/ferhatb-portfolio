@@ -1,13 +1,13 @@
 # ferhatb.com — Kurulum Rehberi
 
-Site artık bir **Node.js (Express)** uygulaması. Sitedeki tüm yazılar, deneyimler, eğitimler, sertifikalar, projeler, CV, varsayılan tema ve Discord ID **/admin** adresindeki yönetim panelinden düzenlenir. Veriler **Appwrite**'ta tutulur. Appwrite bağlanana kadar `data/content.json` dosyası kullanılır.
+Site artık bir **Node.js (Express)** uygulaması. Sitedeki tüm yazılar, deneyimler, eğitimler, sertifikalar, projeler, CV, varsayılan tema ve Discord ID **/admin** adresindeki yönetim panelinden düzenlenir. Veriler cPanel'deki **MySQL** veritabanında tutulur. MySQL bağlanana kadar `data/content.json` dosyası kullanılır.
 
 ## Klasör yapısı
 
 ```
 app.js               → sunucunun başlangıç dosyası (cPanel bunu çalıştırır)
 package.json         → bağımlılıklar ve komutlar
-.env                 → GİZLİ ayarlar (şifre özeti, Appwrite anahtarı) — kimseyle paylaşma
+.env                 → GİZLİ ayarlar (oturum anahtarı, veritabanı şifresi) — kimseyle paylaşma
 .env.example         → .env'nin boş örneği
 server/              → sunucu kodu (giriş, veri deposu, sayfa üretimi)
 server/defaults.json → ilk kurulumdaki içerik ("Varsayılana döndür" buraya döner)
@@ -15,7 +15,7 @@ server/views/index.html → sitenin şablonu ({{...}} alanları panelden dolar)
 public/              → herkese açık dosyalar (css, js, görseller, hata sayfaları, panel)
 public/admin/        → yönetim paneli arayüzü
 public/uploads/      → panelden yüklediğin görseller ve PDF'ler
-scripts/             → yardımcı komutlar (Appwrite kurulumu, şifre değiştirme)
+scripts/             → yardımcı komutlar (MySQL kurulumu, yedek aktarma, medya taşıma)
 data/content.json    → verilerin yerel kopyası / yedeği
 deploy/              → cPanel için yardımcı dosyalar
 ```
@@ -52,31 +52,21 @@ Bunu bir kez yapman yeterli. Sonrasında her seferinde yalnızca 3. adımı tekr
 
 ---
 
-## 2) Appwrite'ı bağlama
+## 2) MySQL'i bağlama
 
-1. https://cloud.appwrite.io adresinde projeni aç.
-2. **Project ID** ve **API Endpoint** değerlerini al. İkisi de projenin **Overview** sayfasında ya da **Settings** altında yazar. Endpoint şuna benzer: `https://fra.cloud.appwrite.io/v1`.
-3. **API anahtarının yetkilerini kontrol et.** `Overview > Integrations > API Keys` sayfasında anahtarına şu yetkileri ver: `databases.read`, `databases.write`, `tables.read`, `tables.write`, `columns.read`, `columns.write`, `rows.read`, `rows.write`, `buckets.read`, `buckets.write`, `files.read`, `files.write`. Site, Appwrite'ın yeni **TablesDB** API'sini ve görseller için **Storage**'ı kullanır.
-4. Proje klasöründeki `.env` dosyasını aç ve şu iki satırı doldur:
+1. cPanel > **MySQL Databases** sayfasında bir veritabanı ve kullanıcı oluştur, kullanıcıyı veritabanına **ALL PRIVILEGES** ile ekle.
+2. `.env` dosyasında `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER` ve `DB_PASSWORD` alanlarını doldur. **Sunucuda `DB_HOST=localhost`** olmalı. Kendi bilgisayarından bağlanacaksan sunucunun IP adresini yaz ve cPanel > **Remote MySQL** sayfasında kendi IP'ne izin ver.
+3. Tabloları oluştur ve eksik içeriği yükle (var olan veriye dokunmaz):
    ```
-   APPWRITE_ENDPOINT=https://fra.cloud.appwrite.io/v1
-   APPWRITE_PROJECT_ID=buraya-project-id
+   npm run setup:mysql
    ```
-5. Veritabanını otomatik oluştur ve mevcut içeriği yükle:
-   ```
-   npm run setup:appwrite
-   ```
-   Bu komut `ferbcv` adında bir veritabanı ve `content` adında bir tablo oluşturur, içeriğini de oraya yükler. Birden çok kez çalıştırmak güvenlidir; var olan veriye dokunmaz.
-6. Sunucuyu yeniden başlat (`Ctrl + C`, ardından `npm run dev`). Panelin "Genel Bakış" sayfasında **"Appwrite bağlı"** yazmalı.
+4. Sunucuyu yeniden başlat. Panelin "Genel Bakış" sayfasında **"MySQL bağlı"** yazmalı.
 
-7. **Görselleri Appwrite'a taşı** (yalnızca bir kez, sabit dosyalarda kalan logo/fotoğrafları veritabanına alır):
-   ```
-   npm run migrate:media            # önce ne yapacağını gösterir
-   npm run migrate:media -- --yes   # uygular
-   ```
-   Panelden yüklenen her yeni görsel zaten doğrudan Appwrite Storage'daki `ferbmedia` kovasına gider ve sitede `/media/...` adresinden görünür.
+Tablolar: `content` (içerik, sayaç, skorlar, CV kodları, yöneticiler), `media` ve `media_chunks` (görseller, PDF'ler). Panelden yüklenen dosyalar veritabanına kaydedilir ve sitede `/media/...` adresinden görünür.
 
-Appwrite geçici olarak erişilemez olursa site kapanmaz. Sunucu, son başarılı veriyi (`data/content.json`) kullanarak açılmaya devam eder.
+MySQL geçici olarak erişilemez olursa site kapanmaz; son başarılı veriyi (`data/content.json`) kullanır.
+
+**Tam yedek:** cPanel > phpMyAdmin > veritabanı > **Export**. Bu dosya içerik ve görsellerin tamamını içerir.
 
 ---
 
@@ -96,11 +86,11 @@ Hazır paket: `deploy/ferhatb-cpanel.zip`. İçinde `.env` (şifreler dahil) old
    **Create**'e bas. Sonra **Environment variables** bölümüne `NODE_ENV` = `production` ekle.
 4. **Bağımlılıkları kur.** **Run NPM Install**, ardından **Restart**.
 5. **HTTPS yönlendirmesi.** `deploy/public_html.htaccess` içindeki bloğu `public_html/.htaccess` dosyasının **en üstüne** yapıştır (Passenger satırlarına dokunma). **SSL/TLS Status** sayfasında alan adının SSL'i aktif olmalı; değilse **Run AutoSSL**.
-6. **Kontrol et.** https://ferhatb.com ve https://ferhatb.com/admin. Panelde "Genel Bakış" sayfasında **"Appwrite bağlı"** yazmalı.
+6. **Kontrol et.** https://ferhatb.com ve https://ferhatb.com/admin. Panelde "Genel Bakış" sayfasında **"MySQL bağlı"** yazmalı.
 
-Veriler ve görseller Appwrite'ta olduğu için sıfırdan kurulumda içerik kaybolmaz; yeni sunucu aynı veritabanına bağlanır. `npm run setup:appwrite` ya da `migrate:media` tekrar çalıştırmak gerekmez.
+Veriler ve görseller MySQL'de olduğu için uygulama klasörü sıfırdan kurulduğunda içerik kaybolmaz. Veritabanını silme. `.env` ve `data/spotify-tokens.json` dosyalarını ayrıca yedekle.
 
-**Güncelleme yaparken:** Değişen dosyaları File Manager ile üzerine yükle ve **Restart** de. İçerik değişiklikleri için bunu yapmana gerek yok, onları panelden yaparsın. Görseller artık sunucuda değil Appwrite'ta durduğu için dosya yüklerken görsel klasörlerini korumana da gerek yok.
+**Güncelleme yaparken:** Değişen dosyaları File Manager ile üzerine yükle ve **Restart** de. İçerik değişiklikleri için bunu yapmana gerek yok, onları panelden yaparsın. Panelden yüklenen görseller MySQL'de durduğu için dosya yüklerken görsel klasörlerini korumana da gerek yok.
 
 ---
 

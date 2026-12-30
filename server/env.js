@@ -35,11 +35,11 @@ module.exports = {
     tokenFile: env.SPOTIFY_TOKEN_FILE || path.join(__dirname, "..", "data", "spotify-tokens.json"),
     cacheMs: Math.max(5000, Math.min(Number(env.SPOTIFY_CACHE_MS) || 7000, 30000))
   },
-  appwrite: {
-    endpoint: (env.APPWRITE_ENDPOINT || "").replace(/\/+$/, ""),
-    projectId: env.APPWRITE_PROJECT_ID || "",
-    apiKey: env.APPWRITE_API_KEY || "",
-    databaseId: env.APPWRITE_DATABASE_ID || "ferbcv",
-    collectionId: env.APPWRITE_COLLECTION_ID || "content"
+  db: {
+    host: env.DB_HOST || "",
+    port: Number(env.DB_PORT) || 3306,
+    name: env.DB_NAME || "",
+    user: env.DB_USER || "",
+    password: env.DB_PASSWORD || ""
   }
 };
