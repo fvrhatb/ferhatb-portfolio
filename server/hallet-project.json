@@ -1,0 +1,42 @@
+{
+  "id": "hallet",
+  "enabled": true,
+  "title": "Hallet · Online Randevu Platformu",
+  "year": "2026",
+  "status": "Aktif",
+  "featured": true,
+  "desc": "Kuaförler ve randevuyla çalışan işletmeler için online rezervasyon, çok şubeli ajanda ve işletme raporlarını bir araya getiren bir platform.",
+  "image": "/assets/images/hallet-proje-kapak.jpg",
+  "link": "https://hallet.ferhatb.com/",
+  "tech": [
+    "Node.js",
+    "JavaScript",
+    "MySQL",
+    "Sass",
+    "Motion"
+  ],
+  "demoPanel": false,
+  "detailIntro": "Telefon ve mesaj üzerinden alınan randevuları, müşterilerin kendi başına kullanabildiği bir rezervasyon sayfasıyla tek ajandada toplamak için Hallet’i geliştirdim. Her işletme kendi şubelerini, hizmetlerini, personelini ve çalışma düzenini yönetebiliyor.",
+  "detailWork": "Müşteriler hizmet, kuaför ve müsait saat seçebiliyor. Randevularını işletmenin belirlediği süreler içinde taşıyabiliyor veya iptal edebiliyor. İşletmeler ise telefonla gelen randevuları ajandaya işleyebiliyor, vardiyaları yönetebiliyor ve tahsilatları kaydedebiliyor.",
+  "detailTools": "Hallet’in API’si Node.js ve MySQL üzerinde çalışıyor. Randevu uygunluğu şube saatleri, personel vardiyaları ve hizmet süresiyle hesaplanıyor. Müşteri, personel, işletme ve platform yöneticisi ekranları ayrı yetkilerle çalışıyor.",
+  "detailSections": [
+    {
+      "title": "Ajanda ve işletme raporları",
+      "text": "İşletmeler günlük ve haftalık ajandada randevuları takip ediyor. Raporlar geri gelen müşterileri, tamamlanan ve iptal edilen randevuları, hizmet bazında tahsilatları ve giderleri gösteriyor."
+    }
+  ],
+  "gallery": [
+    {
+      "url": "/assets/images/hallet-proje-randevu.jpg",
+      "caption": "Müşterinin tarih ve müsait saat seçtiği randevu ekranı"
+    },
+    {
+      "url": "/assets/images/hallet-proje-ajanda.jpg",
+      "caption": "İşletme panelindeki haftalık randevu ajandası"
+    },
+    {
+      "url": "/assets/images/hallet-proje-raporlar.jpg",
+      "caption": "Müşteri dönüşleri ve hizmet kazançlarını gösteren örnek rapor"
+    }
+  ]
+}

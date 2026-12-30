@@ -53,12 +53,13 @@ const asyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next
 
 // --- Site ---
 app.get("/", asyncRoute(async (req, res) => {
-  const [content] = await Promise.all([store.getAll(), stats.load()]);
+  const content = await store.getForDisplay();
+  void stats.load();
   res.set("Cache-Control", "no-cache").type("html").send(renderIndex(content, stats.displayValue(content.counter)));
 }));
 
 app.get("/projeler/:id", asyncRoute(async (req, res) => {
-  const content = await store.getAll();
+  const content = await store.getForDisplay();
   const project = (content.projects.items || []).find((item) => item && item.enabled !== false && item.id === req.params.id);
   if (!project || content.sections.projects?.enabled === false) return res.status(404).sendFile(path.join(PUBLIC, "errors", "404.html"));
   res.set("Cache-Control", "no-cache").type("html").send(renderProject(project, content.settings.adminDemoEnabled === true));

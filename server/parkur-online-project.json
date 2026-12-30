@@ -1,0 +1,50 @@
+{
+  "id": "parkur-online",
+  "enabled": true,
+  "title": "Parkur Online · 3D Parkur Oyunu",
+  "year": "2026",
+  "status": "Yayında",
+  "featured": false,
+  "desc": "Arkadaşlarla tarayıcıda oynanan 3D parkur yarışı. 20 kişiye kadar elemeli turlar, dev patronlar ve kısa mini oyunlar tek bağlantıyla açılıyor.",
+  "image": "/assets/images/parkur-online-kapak.jpg",
+  "link": "https://fallguys.ferhatb.com/",
+  "tech": [
+    "Three.js",
+    "Node.js",
+    "Socket.IO",
+    "WebRTC",
+    "MySQL"
+  ],
+  "demoPanel": false,
+  "detailIntro": "Arkadaşlarla birlikte bir oyuna girmek çoğu zaman herkesin aynı şeyi indirip kurmasını gerektiriyor. Parkur Online’da bağlantıyı açmak yetiyor. Oyuncular üye olmadan bir oda kurup birkaç saniye içinde yarışmaya başlayabiliyor.",
+  "detailWork": "Her şov eleme turlarından ve tek kişinin tacı aldığı bir finalden oluşuyor. Oyunda 31 harita var. Oyuncular tek başına, ikili ya da dörtlü yarışabiliyor. Oda sahibi haritaları, botları ve oyunun ne zaman başlayacağını seçebiliyor.",
+  "detailTools": "Sahneleri Three.js çiziyor. Node.js sunucusu odaları ve turları yönetiyor, Socket.IO oyuncuların hareketlerini birbirine iletiyor. Sesli sohbet için WebRTC, üyelik ve ilerleme kayıtları için MySQL kullandım.",
+  "detailSections": [
+    {
+      "title": "Herkes aynı engeli görüyor",
+      "text": "Dönen çubukların ve trenlerin konumu, turun başlangıç anından ve ortak bir sayıdan hesaplanıyor. Böylece engeller ağ üzerinden sürekli gönderilmeden her ekranda aynı yerde duruyor."
+    },
+    {
+      "title": "Yarışın dışındaki modlar",
+      "text": "Patron savaşında 8 kişiye kadar bir takım, üç dev patrondan birini bombalarla yenmeye çalışıyor. Mini oyunlarda kimse elenmeden kısa oyunlar arka arkaya oynanıyor. Saklambaç’ta oyuncular eşya kılığına girip ebeden saklanıyor."
+    },
+    {
+      "title": "Hesapla gelen ilerleme",
+      "text": "Google ile giriş yapan oyuncular kazandıkları taçları ve coinleri saklıyor, karakterlerini kostümlerle değiştiriyor, arkadaş ekleyip kulüp kurabiliyor. İsteyenler için ayrı bir Windows uygulaması da var."
+    }
+  ],
+  "gallery": [
+    {
+      "url": "/assets/images/parkur-online-ana.jpg",
+      "caption": "Karakter rengi ve oyun modlarının seçildiği ana ekran"
+    },
+    {
+      "url": "/assets/images/parkur-online-yaris.jpg",
+      "caption": "Tren Garı haritasında yarışın ilk saniyeleri"
+    },
+    {
+      "url": "/assets/images/parkur-online-patron.jpg",
+      "caption": "Takımın Hamur Kral’a karşı verdiği patron savaşı"
+    }
+  ]
+}

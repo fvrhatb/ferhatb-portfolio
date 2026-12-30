@@ -1,0 +1,50 @@
+{
+  "id": "vampir-koylu",
+  "enabled": true,
+  "title": "Vampir Köylü · Gizli Rol Oyunu",
+  "year": "2026",
+  "status": "Yayında",
+  "featured": false,
+  "desc": "Gece vampirler hedef seçiyor, gündüz köylüler ipuçlarını tartışıp oy veriyor. Arkadaşlarla aynı masada ya da çevrim içi oynanabiliyor.",
+  "image": "/assets/images/vampir-koylu-kapak.jpg",
+  "link": "https://vampirkoylu.ferhatb.com/",
+  "tech": [
+    "React",
+    "Node.js",
+    "Socket.IO",
+    "WebRTC",
+    "PostgreSQL"
+  ],
+  "demoPanel": false,
+  "detailIntro": "Vampir Köylü’de bir kişi genellikle anlatıcı olmak için oyunun dışında kalıyor. Bu tarayıcı oyununda anlatıcılığı site üstlenebiliyor. Böylece arkadaş grubundaki herkes kendi rolüyle oyuna katılabiliyor.",
+  "detailWork": "Oyuncular bir takma adla özel oda kurup arkadaşlarını bağlantı, oda kodu veya QR kodla davet edebiliyor. Herkes gizli rolünü kendi ekranında görüyor. Oda sahibi rolleri, tur sürelerini ve rastgele olayları seçebiliyor.",
+  "detailTools": "Arayüzü React ile geliştirdim. Node.js sunucusu gece hamlelerini ve oyları işliyor. Socket.IO her oyuncuya kendi ekranında görmesi gereken bilgileri iletiyor. Sesli sohbet için WebRTC, oyuncu profilleri ve maç geçmişi için PostgreSQL kullandım.",
+  "detailSections": [
+    {
+      "title": "Aynı masada veya çevrim içi",
+      "text": "“Yan yanayız” modunda telefonlar yalnızca rolleri dağıtıyor, oyun masada devam ediyor. “Herkes oynasın” modunda geceyi ve oylamayı oyun yönetiyor. “Online oyna” modunda oyuncular sesli ya da yazılı sohbetle birbirlerini ikna etmeye çalışıyor."
+    },
+    {
+      "title": "Köyde eksik kalan koltuklar",
+      "text": "Oda sahibi grubu farklı kişiliklere sahip botlarla tamamlayabiliyor. Botlar konuşmaları ve önceki oyları takip edip kimi suçlayacaklarına, kime güveneceklerine ve oylarını nasıl kullanacaklarına karar veriyor."
+    },
+    {
+      "title": "Oyun bittiğinde",
+      "text": "Maç tekrarında gece hamleleri ve oylamalar tur tur izlenebiliyor. Oyuncular doktorun kimi koruduğunu, vampirlerin kimi hedef aldığını ve son oylamada dengelerin nasıl değiştiğini görebiliyor."
+    }
+  ],
+  "gallery": [
+    {
+      "url": "/assets/images/vampir-koylu-ana.jpg",
+      "caption": "Karakter seçimi ve üç farklı oyun modu"
+    },
+    {
+      "url": "/assets/images/vampir-koylu-oda.jpg",
+      "caption": "Özel odada oyuncular, oyun ayarları ve köy sohbeti"
+    },
+    {
+      "url": "/assets/images/vampir-koylu-rol.jpg",
+      "caption": "Oyuncunun yalnızca kendi ekranında açtığı gizli rol kartı"
+    }
+  ]
+}

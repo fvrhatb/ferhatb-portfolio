@@ -1,0 +1,33 @@
+{
+  "id": "kaya-sneakers",
+  "enabled": true,
+  "title": "Kaya Sneakers · Sneaker Mağazası",
+  "year": "2026",
+  "status": "Yayında",
+  "featured": false,
+  "desc": "Çok markalı sneaker mağazası. Renk ve numaraya göre ürün seçimi, stok rezervasyonu ve sipariş takibi tek platformda.",
+  "image": "/uploads/kaya-sneakers-cover.jpg",
+  "link": "https://sneakers.ferhatb.com/",
+  "tech": [
+    "Node.js",
+    "Express",
+    "MySQL",
+    "Redis"
+  ],
+  "detailIntro": "Kaya Sneakers, farklı markaların sneaker modellerini tek katalogda bir araya getiren bir e-ticaret projesi. Müşteri ürünleri filtreleyebilir, renk ve numara seçebilir ve hesabından siparişlerini takip edebilir.",
+  "detailWork": "Mağaza vitrini, müşteri hesabı ve yönetim paneli geliştirildi. Sepette stok rezervasyonu, kampanyalar, kargo takibi, iade ve değişim talepleri ile satış ve stok raporları aynı uygulamada yönetiliyor.",
+  "detailTools": "Express ve MySQL ile geliştirildi. Stok işlemleri veritabanı işlemleriyle korunuyor. Katalog, Redis kullanılamadığında yerel önbellekle çalışabiliyor. Uygulama cPanel’de Node.js ile çalışıyor.",
+  "gallery": [
+    {
+      "url": "/uploads/kaya-sneakers-catalog.jpg",
+      "caption": "Kaya Sneakers katalog görseli"
+    }
+  ],
+  "demoPanel": false,
+  "detailSections": [
+    {
+      "title": "Kaynak kod ve kurulum",
+      "text": "Projenin kaynak kodu, temiz MySQL şeması ve cPanel kurulum adımları github.com/fvrhatb/kayasneakers adresinde."
+    }
+  ]
+}

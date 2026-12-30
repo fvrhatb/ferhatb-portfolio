@@ -9,6 +9,10 @@ const config = require("./env");
 const db = require("./db");
 const defaults = require("./defaults.json");
 const portfolioProject = require("./portfolio-project");
+const halletProject = require("./hallet-project.json");
+const kayaProject = require("./kaya-sneakers-project.json");
+const vampirKoyluProject = require("./vampir-koylu-project.json");
+const parkurOnlineProject = require("./parkur-online-project.json");
 
 const SECTIONS = Object.keys(defaults);
 const SNAPSHOT = path.join(__dirname, "..", "data", "content.json");
@@ -96,6 +100,35 @@ function withDefaults(stored) {
     if (!out.projects.items.some((project) => project.id === portfolioProject.id)) out.projects.items.push(structuredClone(portfolioProject));
     out.projects.portfolioProjectInitialized = true;
   }
+  if (!out.projects.halletProjectInitialized) {
+    if (!out.projects.items.some((project) => project?.id === halletProject.id)) {
+      out.projects.items = [...out.projects.items, structuredClone(halletProject)];
+    }
+    out.projects.halletProjectInitialized = true;
+  }
+  if (!out.projects.kayaProjectInitialized) {
+    if (!out.projects.items.some((project) => project.id === kayaProject.id)) {
+      out.projects.items = [...out.projects.items, structuredClone(kayaProject)];
+    }
+    out.projects.kayaProjectInitialized = true;
+  }
+  if (!out.projects.vampirKoyluProjectInitialized) {
+    const items = out.projects.items || [];
+    if (!items.some((project) => project?.id === vampirKoyluProject.id)) {
+      // İlk kartın geniş düzenini ve mevcut projelerin kendi aralarındaki sırasını koru.
+      const index = items[0]?.featured ? 1 : 0;
+      out.projects.items = [...items.slice(0, index), structuredClone(vampirKoyluProject), ...items.slice(index)];
+    }
+    out.projects.vampirKoyluProjectInitialized = true;
+  }
+  if (!out.projects.parkurOnlineProjectInitialized) {
+    const items = out.projects.items || [];
+    if (!items.some((project) => project?.id === parkurOnlineProject.id)) {
+      const index = items[0]?.featured ? 1 : 0;
+      out.projects.items = [...items.slice(0, index), structuredClone(parkurOnlineProject), ...items.slice(index)];
+    }
+    out.projects.parkurOnlineProjectInitialized = true;
+  }
   out.projects.items = (out.projects.items || []).map((item) => {
     if (!item || item.id !== portfolioProject.id) return item;
     const project = { ...item };
@@ -133,6 +166,26 @@ async function getAll({ fresh = false } = {}) {
   return cache;
 }
 
+let displayRefreshPending = false;
+let nextDisplayRefresh = 0;
+
+async function getForDisplay() {
+  if (!cache) {
+    const stored = readSnapshot();
+    if (!Object.keys(stored).length) return getAll();
+    cache = withDefaults(stored);
+  }
+  const now = Date.now();
+  if (!displayRefreshPending && now >= nextDisplayRefresh && now - cacheAt >= CACHE_TTL_MS) {
+    displayRefreshPending = true;
+    nextDisplayRefresh = now + CACHE_TTL_MS;
+    getAll({fresh: true}).catch(error => {
+      console.error("[store] Vitrin kopyası yenilenemedi:", error.message);
+    }).finally(() => { displayRefreshPending = false; });
+  }
+  return cache;
+}
+
 async function setSection(section, value) {
   if (!SECTIONS.includes(section)) throw Object.assign(new Error("Bilinmeyen bölüm"), { status: 400 });
   if (!value || typeof value !== "object" || Array.isArray(value)) throw Object.assign(new Error("Geçersiz veri"), { status: 400 });
@@ -159,4 +212,4 @@ function status() {
   };
 }
 
-module.exports = { SECTIONS, getAll, setSection, resetSection, status, defaults };
+module.exports = { SECTIONS, getAll, getForDisplay, setSection, resetSection, status, defaults };

@@ -343,19 +343,18 @@ document.addEventListener("DOMContentLoaded", () => {
       renderComingSoon(grid);
       return;
     }
-    // İlk sayfa: öne çıkan geniş kart + 2 kart (3 öğe, grid dolu). Sonraki sayfalar: 4 kart (2x2).
-    const firstSize = filter === "all" && filtered[0] && filtered[0].featured ? 3 : 4;
-    const restSize = 4;
-    const totalPages = 1 + Math.max(0, Math.ceil((filtered.length - firstSize) / restSize));
+    const pageSize = 3;
+    const totalPages = Math.ceil(filtered.length / pageSize);
     activeProjectPage = Math.min(activeProjectPage, totalPages - 1);
-    const start = activeProjectPage === 0 ? 0 : firstSize + (activeProjectPage - 1) * restSize;
-    const end = activeProjectPage === 0 ? firstSize : start + restSize;
-    const visibleProjects = filtered.slice(start, end);
+    const start = activeProjectPage * pageSize;
+    const visibleProjects = filtered.slice(start, start + pageSize);
 
+    // Geniş kart iki dar kartın arasındaysa sağdaki boşluğu da kullan.
+    grid.style.gridAutoFlow = "row dense";
     grid.innerHTML = visibleProjects
       .map(
         (project, idx) => `
-      <article class="project-card ${project.featured && filter === "all" ? "is-featured" : ""}">
+      <article class="project-card ${visibleProjects.length === 1 || (project.featured && filter === "all") ? "is-featured" : ""}">
         <div class="project-media ${project.framedThumb ? "is-framed-thumb" : ""}">
           <div class="project-browser">
           <div class="project-browser-bar" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
